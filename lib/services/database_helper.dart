@@ -3,7 +3,7 @@
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
 import 'dart:convert';
-import 'package:bcrypt/bcrypt.dart'; // Digunakan untuk hashing
+import 'package:bcrypt/bcrypt.dart'; 
 import '../models/user_model.dart';
 import '../models/cart_item_model.dart'; 
 import '../models/order_note_model.dart'; 
@@ -25,7 +25,7 @@ class DatabaseHelper {
     String path = join(await getDatabasesPath(), 'jewelry_catalog.db');
     return await openDatabase(
       path,
-      version: 5, // Versi terakhir
+      version: 5, 
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
     );
@@ -135,12 +135,10 @@ class DatabaseHelper {
     ''');
   }
 
-  // --- Operasi CRUD User ---
-  
-  // REGISTER: Gunakan BCrypt untuk Hashing Password
+
   Future<int> registerUser(User user) async {
     Database db = await database;
-    // Menggunakan gensalt() dari library bcrypt_library
+   
     final hashedPassword = BCrypt.hashpw(user.password, BCrypt.gensalt());
     
     final map = user.toMap();
@@ -149,7 +147,7 @@ class DatabaseHelper {
     return await db.insert('users', map, conflictAlgorithm: ConflictAlgorithm.replace);
   }
 
-  // LOGIN: Gunakan BCrypt untuk Memverifikasi Password
+ 
   Future<User?> login(String email, String password) async {
     Database db = await database;
     List<Map<String, dynamic>> maps = await db.query(
@@ -169,7 +167,6 @@ class DatabaseHelper {
     return null;
   }
   
-  // PERBAIKAN: Fungsi getUserByEmail yang hilang
   Future<User?> getUserByEmail(String email) async {
     Database db = await database;
     List<Map<String, dynamic>> maps = await db.query(

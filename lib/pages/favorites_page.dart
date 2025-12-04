@@ -7,8 +7,6 @@ import 'home_page.dart';
 import 'detail_page.dart';
 import 'package:intl/intl.dart';
 
-// Using Currency enum from home_page.dart
-
 class FavoritesPage extends StatefulWidget {
   final Currency selectedCurrency;
   final Map<String, double> exchangeRates;
@@ -34,13 +32,20 @@ class _FavoritesPageState extends State<FavoritesPage> {
   List<Product> _favoriteProducts = [];
   bool _isLoading = true;
 
+  // Tema Warna Perhiasan
+  static const Color maroonDark = Color(0xFF4A1C1C);
+  static const Color maroonPrimary = Color(0xFF6B2C2C);
+  static const Color beigeLight = Color(0xFFF5E6D3);
+  static const Color beigePrimary = Color(0xFFE8D5C4);
+  static const Color goldAccent = Color(0xFFD4AF37);
+  static const Color textDark = Color(0xFF2C1810);
+
   @override
   void initState() {
     super.initState();
     _loadFavorites();
   }
 
-  // --- Muat Item Favorit ---
   Future<void> _loadFavorites() async {
     setState(() {
       _isLoading = true;
@@ -62,13 +67,17 @@ class _FavoritesPageState extends State<FavoritesPage> {
       });
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Gagal memuat produk favorit.')),
+          SnackBar(
+            content: const Text('Gagal memuat produk favorit.'),
+            backgroundColor: maroonPrimary,
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          ),
         );
       }
     }
   }
 
-  // --- Hapus Favorit dari Halaman ini ---
   void _removeFavorite(Product product) async {
     await _dbHelper.toggleFavorite(product.id, false); 
     
@@ -80,12 +89,23 @@ class _FavoritesPageState extends State<FavoritesPage> {
 
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${product.name} dihapus dari Favorit.')),
+        SnackBar(
+          content: Row(
+            children: [
+              const Icon(Icons.check_circle, color: Colors.white, size: 20),
+              const SizedBox(width: 12),
+              Expanded(child: Text('${product.name} dihapus dari Favorit')),
+            ],
+          ),
+          backgroundColor: maroonPrimary,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          margin: const EdgeInsets.all(16),
+        ),
       );
     }
   }
 
-  // --- Fungsi Konversi Harga ---
   String _convertPrice(double priceIDR) { 
     final rates = widget.exchangeRates;
     final selectedCurrency = widget.selectedCurrency;
@@ -117,80 +137,337 @@ class _FavoritesPageState extends State<FavoritesPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: beigeLight,
       appBar: AppBar(
-        title: const Text('Produk Favorit Anda', style: TextStyle(fontWeight: FontWeight.w600)),
-        backgroundColor: Colors.amber[700],
+        title: const Text(
+          'Koleksi Favorit',
+          style: TextStyle(
+            fontWeight: FontWeight.w600,
+            letterSpacing: 1.2,
+            color: Colors.white,
+          ),
+        ),
+        centerTitle: true,
+        backgroundColor: maroonDark,
         elevation: 0,
+        iconTheme: const IconThemeData(color: Colors.white),
+        flexibleSpace: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [maroonDark, maroonPrimary],
+            ),
+          ),
+        ),
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator(color: Colors.amber))
+          ? Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  CircularProgressIndicator(
+                    color: maroonPrimary,
+                    strokeWidth: 3,
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    'Memuat koleksi Anda...',
+                    style: TextStyle(
+                      color: maroonPrimary,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ),
+            )
           : _favoriteProducts.isEmpty
-              ? const Center(
-                  child: Text(
-                    'Anda belum memiliki produk favorit.',
-                    style: TextStyle(fontSize: 18, color: Colors.grey),
+              ? Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(24),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: maroonPrimary.withOpacity(0.1),
+                              blurRadius: 20,
+                              spreadRadius: 5,
+                            ),
+                          ],
+                        ),
+                        child: Icon(
+                          Icons.favorite_border,
+                          size: 64,
+                          color: maroonPrimary.withOpacity(0.5),
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      Text(
+                        'Koleksi Favorit Kosong',
+                        style: TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w600,
+                          color: textDark,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 48),
+                        child: Text(
+                          'Mulai tambahkan perhiasan favorit Anda untuk koleksi istimewa',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: Colors.grey[600],
+                            height: 1.5,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 )
-              : ListView.builder(
-                  padding: const EdgeInsets.all(8),
-                  itemCount: _favoriteProducts.length,
-                  itemBuilder: (context, index) {
-                    final product = _favoriteProducts[index];
-                    return _buildFavoriteListItem(context, product);
-                  },
+              : Column(
+                  children: [
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [beigePrimary, beigeLight],
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.05),
+                            blurRadius: 10,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(Icons.diamond, color: goldAccent, size: 20),
+                          const SizedBox(width: 12),
+                          Text(
+                            '${_favoriteProducts.length} Perhiasan Tersimpan',
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                              color: textDark,
+                              letterSpacing: 0.5,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Expanded(
+                      child: ListView.builder(
+                        padding: const EdgeInsets.all(16),
+                        itemCount: _favoriteProducts.length,
+                        itemBuilder: (context, index) {
+                          final product = _favoriteProducts[index];
+                          return _buildFavoriteListItem(context, product);
+                        },
+                      ),
+                    ),
+                  ],
                 ),
     );
   }
 
   Widget _buildFavoriteListItem(BuildContext context, Product product) {
-    return Card(
-      margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
-      elevation: 3,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      child: ListTile(
-        leading: Container(
-          width: 60,
-          height: 60,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(8),
-            image: DecorationImage(
-              image: NetworkImage(product.imageUrl),
-              fit: BoxFit.cover,
-              onError: (o, s) => const Icon(Icons.broken_image, size: 30, color: Colors.grey),
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: maroonPrimary.withOpacity(0.08),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => DetailPage(
+                  product: product,
+                  selectedCurrency: widget.selectedCurrency,
+                  exchangeRates: widget.exchangeRates,
+                  store: widget.store,
+                ),
+              ),
+            );
+          },
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Gambar Produk
+                Hero(
+                  tag: 'product_${product.id}',
+                  child: Container(
+                    width: 100,
+                    height: 100,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12),
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [beigePrimary, beigeLight],
+                      ),
+                      border: Border.all(
+                        color: goldAccent.withOpacity(0.3),
+                        width: 2,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: maroonPrimary.withOpacity(0.1),
+                          blurRadius: 8,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(10),
+                      child: Image.network(
+                        product.imageUrl,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) {
+                          return Container(
+                            color: beigePrimary,
+                            child: Icon(
+                              Icons.diamond_outlined,
+                              size: 40,
+                              color: maroonPrimary.withOpacity(0.5),
+                            ),
+                          );
+                        },
+                        loadingBuilder: (context, child, loadingProgress) {
+                          if (loadingProgress == null) return child;
+                          return Center(
+                            child: CircularProgressIndicator(
+                              value: loadingProgress.expectedTotalBytes != null
+                                  ? loadingProgress.cumulativeBytesLoaded /
+                                      loadingProgress.expectedTotalBytes!
+                                  : null,
+                              strokeWidth: 2,
+                              color: maroonPrimary,
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 16),
+                
+                // Informasi Produk
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              product.name,
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                                color: textDark,
+                                letterSpacing: 0.3,
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      
+                      // Kategori
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: beigePrimary,
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(
+                            color: goldAccent.withOpacity(0.3),
+                            width: 1,
+                          ),
+                        ),
+                        child: Text(
+                          product.category,
+                          style: TextStyle(
+                            color: maroonPrimary,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 0.5,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      
+                      // Harga
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.attach_money,
+                            size: 16,
+                            color: goldAccent,
+                          ),
+                          const SizedBox(width: 4),
+                          Expanded(
+                            child: Text(
+                              _convertPrice(product.priceIDR),
+                              style: TextStyle(
+                                color: maroonDark,
+                                fontWeight: FontWeight.w800,
+                                fontSize: 17,
+                                letterSpacing: 0.3,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                
+                // Tombol Hapus
+                Container(
+                  decoration: BoxDecoration(
+                    color: beigeLight,
+                    shape: BoxShape.circle,
+                  ),
+                  child: IconButton(
+                    icon: Icon(
+                      Icons.favorite,
+                      color: maroonPrimary,
+                      size: 24,
+                    ),
+                    onPressed: () => _removeFavorite(product),
+                    tooltip: 'Hapus dari Favorit',
+                  ),
+                ),
+              ],
             ),
           ),
         ),
-        title: Text(product.name, style: const TextStyle(fontWeight: FontWeight.bold)),
-        subtitle: Column( 
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min, 
-          children: [
-            Text(product.category, style: const TextStyle(color: Colors.blueGrey)),
-            const SizedBox(height: 4),
-            Text(
-              _convertPrice(product.priceIDR), 
-              style: const TextStyle(color: Color(0xFFC62828), fontWeight: FontWeight.w700),
-            ),
-          ],
-        ),
-        trailing: IconButton(
-          icon: const Icon(Icons.delete, color: Colors.red),
-          onPressed: () => _removeFavorite(product), 
-          tooltip: 'Hapus Favorit',
-        ),
-        onTap: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => DetailPage(
-                product: product,
-                selectedCurrency: widget.selectedCurrency,
-                exchangeRates: widget.exchangeRates,
-                store: widget.store,
-              ),
-            ),
-          );
-        },
       ),
     );
   }

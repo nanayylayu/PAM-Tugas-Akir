@@ -16,12 +16,14 @@ class MainDrawer extends StatelessWidget {
     required this.currentUserId,
     required this.onNavigate,
   });
-  
+
   // Helper untuk membangun header Drawer
   Widget _buildDrawerHeader(BuildContext context, User? user) {
     // Tentukan Avatar
     Widget avatarWidget;
-    if (user != null && user.photoPath != null && File(user.photoPath!).existsSync()) {
+    if (user != null &&
+        user.photoPath != null &&
+        File(user.photoPath!).existsSync()) {
       avatarWidget = CircleAvatar(
         radius: 35,
         backgroundImage: FileImage(File(user.photoPath!)),
@@ -70,11 +72,7 @@ class MainDrawer extends StatelessWidget {
   // Widget pembangun item list
   Widget _buildListTile(String title, IconData icon, VoidCallback tapHandler) {
     return ListTile(
-      leading: Icon(
-        icon,
-        size: 26,
-        color: Colors.blueGrey,
-      ),
+      leading: Icon(icon, size: 26, color: Colors.blueGrey),
       title: Text(
         title,
         style: const TextStyle(
@@ -100,27 +98,51 @@ class MainDrawer extends StatelessWidget {
             children: <Widget>[
               // Header Drawer
               _buildDrawerHeader(context, user),
-              
+
               const SizedBox(height: 20),
-              
+
               // --- Item Menu ---
               Expanded(
                 child: ListView(
                   padding: EdgeInsets.zero,
                   children: [
-                    _buildListTile('Katalog Utama', Icons.home, () => onNavigate('home')),
-                    _buildListTile('Profil Pengguna', Icons.account_circle, () => onNavigate('profile')),
-                    _buildListTile('Favorit', Icons.favorite, () => onNavigate('favorites')),
-                    _buildListTile('Keranjang', Icons.shopping_cart, () => onNavigate('cart')),
-                    _buildListTile('Catatan Pesanan', Icons.receipt_long, () => onNavigate('orders')),
+                    _buildListTile(
+                      'Katalog Utama',
+                      Icons.home,
+                      () => onNavigate('home'),
+                    ),
+                    _buildListTile(
+                      'Profil Pengguna',
+                      Icons.account_circle,
+                      () => onNavigate('profile'),
+                    ),
+                    _buildListTile(
+                      'Favorit',
+                      Icons.favorite,
+                      () => onNavigate('favorites'),
+                    ),
+                    _buildListTile(
+                      'Keranjang',
+                      Icons.shopping_cart,
+                      () => onNavigate('cart'),
+                    ),
+                    _buildListTile(
+                      'Catatan Pesanan',
+                      Icons.receipt_long,
+                      () => onNavigate('orders'),
+                    ),
                   ],
                 ),
               ),
-              
+
               const Divider(),
-              
+
               // Logout (di bagian bawah)
-              _buildListTile('Logout', Icons.exit_to_app, () => onNavigate('logout')),
+              _buildListTile(
+                'Logout',
+                Icons.exit_to_app,
+                () => onNavigate('logout'),
+              ),
             ],
           );
         },

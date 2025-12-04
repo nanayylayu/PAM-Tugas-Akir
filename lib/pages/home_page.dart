@@ -14,6 +14,18 @@ import 'profile_page.dart';
 import 'cart_page.dart';
 import 'orders_page.dart';
 
+// Tema Warna Perhiasan Elegan
+class JewelryColors {
+  static const Color maroon = Color(0xFF5D1A1A); // Maroon gelap
+  static const Color maroonDark = Color(0xFF3D0C0C); // Maroon sangat gelap
+  static const Color beige = Color(0xFFF5E6D3); // Beige lembut
+  static const Color beigeLight = Color(0xFFFFF8F0); // Beige terang
+  static const Color gold = Color(0xFFD4AF37); // Emas
+  static const Color goldLight = Color(0xFFFFD700); // Emas terang
+  static const Color rose = Color(0xFFB76E79); // Rose gold
+  }
+
+
 // Enum untuk Mata Uang
 enum Currency { IDR, USD, EUR, WON }
 
@@ -244,12 +256,18 @@ class _HomePageState extends State<HomePage> {
       if (!isCurrentlyFavorite) {
         _favoriteProductIds.add(product.id);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('${product.name} ditambahkan ke Favorit!')),
+          SnackBar(
+            content: Text('${product.name} ditambahkan ke Favorit!'),
+            backgroundColor: JewelryColors.maroon,
+          ),
         );
       } else {
         _favoriteProductIds.remove(product.id);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('${product.name} dihapus dari Favorit.')),
+          SnackBar(
+            content: Text('${product.name} dihapus dari Favorit.'),
+            backgroundColor: JewelryColors.maroonDark,
+          ),
         );
       }
     });
@@ -338,7 +356,10 @@ class _HomePageState extends State<HomePage> {
         _selectedStore == null) {
       Navigator.pop(context);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Pilih lokasi toko terlebih dahulu!')),
+        const SnackBar(
+          content: Text('Pilih lokasi toko terlebih dahulu!'),
+          backgroundColor: JewelryColors.maroon,
+        ),
       );
       return;
     }
@@ -517,364 +538,542 @@ class _HomePageState extends State<HomePage> {
     Widget avatarWidget;
     if (_profileImagePath != null && File(_profileImagePath!).existsSync()) {
       avatarWidget = CircleAvatar(
-        radius: 35,
-        backgroundImage: FileImage(File(_profileImagePath!)),
+        radius: 40,
+        backgroundColor: JewelryColors.gold,
+        child: CircleAvatar(
+          radius: 37,
+          backgroundImage: FileImage(File(_profileImagePath!)),
+        ),
       );
     } else {
       avatarWidget = CircleAvatar(
-        radius: 35,
-        backgroundColor: Colors.white,
-        child: Icon(Icons.person, size: 40, color: Colors.amber[700]),
+        radius: 40,
+        backgroundColor: JewelryColors.gold,
+        child: CircleAvatar(
+          radius: 37,
+          backgroundColor: JewelryColors.beige,
+          child: Icon(Icons.person, size: 45, color: JewelryColors.maroon),
+        ),
       );
     }
 
     return Scaffold(
+      backgroundColor: JewelryColors.beigeLight,
       drawer: Drawer(
-        child: ListView(
-          padding: EdgeInsets.zero,
-          children: <Widget>[
-            UserAccountsDrawerHeader(
-              accountName: Text(
-                _currentUsername,
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 18,
+        child: Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [JewelryColors.maroonDark, JewelryColors.maroon],
+            ),
+          ),
+          child: ListView(
+            padding: EdgeInsets.zero,
+            children: <Widget>[
+              UserAccountsDrawerHeader(
+                accountName: Text(
+                  _currentUsername,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 20,
+                    color: JewelryColors.beigeLight,
+                    letterSpacing: 1.2,
+                  ),
                 ),
+                accountEmail: Text(
+                  _userEmail ?? 'Selamat datang!',
+                  style: const TextStyle(color: JewelryColors.beige),
+                ),
+                currentAccountPicture: avatarWidget,
+                decoration: const BoxDecoration(
+                  color: Colors.transparent,
+                ),
+                onDetailsPressed: () => _onDrawerItemSelected(context, 'profile'),
               ),
-              accountEmail: Text(_userEmail ?? 'Selamat datang!'),
-              currentAccountPicture: avatarWidget,
-              decoration: BoxDecoration(color: Colors.amber[700]),
-              onDetailsPressed: () => _onDrawerItemSelected(context, 'profile'),
-            ),
-            ListTile(
-              leading: const Icon(Icons.home, color: Colors.amber),
-              title: const Text('Katalog Utama'),
-              onTap: () => _onDrawerItemSelected(context, 'home'),
-            ),
-            ListTile(
-              leading: const Icon(Icons.account_circle, color: Colors.blueGrey),
-              title: const Text('Profil Saya'),
-              onTap: () => _onDrawerItemSelected(context, 'profile'),
-            ),
-            ListTile(
-              leading: const Icon(Icons.favorite, color: Colors.pink),
-              title: const Text('Favorit'),
-              onTap: () => _onDrawerItemSelected(context, 'favorites'),
-            ),
-            ListTile(
-              leading: const Icon(Icons.shopping_cart, color: Colors.green),
-              title: const Text('Keranjang'),
-              onTap: () => _onDrawerItemSelected(context, 'cart'),
-            ),
-            ListTile(
-              leading: const Icon(Icons.receipt_long, color: Colors.teal),
-              title: const Text('Catatan Pesanan'),
-              onTap: () => _onDrawerItemSelected(context, 'orders'),
-            ),
-            const Divider(),
-            ListTile(
-              leading: const Icon(Icons.logout, color: Colors.red),
-              title: const Text('Logout'),
-              onTap: () => _onDrawerItemSelected(context, 'logout'),
-            ),
-          ],
+              _buildDrawerItem(Icons.home_rounded, 'Katalog Utama', 'home'),
+              _buildDrawerItem(Icons.account_circle_rounded, 'Profil Saya', 'profile'),
+              _buildDrawerItem(Icons.favorite_rounded, 'Favorit', 'favorites'),
+              _buildDrawerItem(Icons.shopping_cart_rounded, 'Keranjang', 'cart'),
+              _buildDrawerItem(Icons.receipt_long_rounded, 'Catatan Pesanan', 'orders'),
+              const Divider(color: JewelryColors.beige, thickness: 1, height: 30),
+              _buildDrawerItem(Icons.logout_rounded, 'Logout', 'logout', isLogout: true),
+            ],
+          ),
         ),
       ),
       appBar: AppBar(
-        title: const Text(
-          'Katalog Perhiasan',
-          style: TextStyle(fontWeight: FontWeight.w600),
+        title: Row(
+          children: [
+            Icon(Icons.diamond, color: JewelryColors.gold, size: 28),
+            const SizedBox(width: 8),
+            const Text(
+              'Koleksi Perhiasan',
+              style: TextStyle(
+                fontWeight: FontWeight.w700,
+                fontSize: 22,
+                letterSpacing: 0.5,
+                color: JewelryColors.beigeLight,
+              ),
+            ),
+          ],
         ),
-        backgroundColor: Colors.amber[700],
+        flexibleSpace: Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [JewelryColors.maroonDark, JewelryColors.maroon],
+            ),
+          ),
+        ),
         elevation: 0,
+        iconTheme: const IconThemeData(color: JewelryColors.gold),
         actions: [
-          PopupMenuButton<Currency>(
-            initialValue: _selectedCurrency,
-            onSelected: (Currency newCurrency) {
-              setState(() {
-                _selectedCurrency = newCurrency;
-              });
-            },
-            itemBuilder: (BuildContext context) => <PopupMenuEntry<Currency>>[
-              const PopupMenuItem<Currency>(
-                value: Currency.IDR,
-                child: Text('IDR (Rupiah)'),
-              ),
-              const PopupMenuItem<Currency>(
-                value: Currency.USD,
-                child: Text('USD (Dollar)'),
-              ),
-              const PopupMenuItem<Currency>(
-                value: Currency.EUR,
-                child: Text('EUR (Euro)'),
-              ),
-              const PopupMenuItem<Currency>(
-                value: Currency.WON,
-                child: Text('WON (₩)'),
-              ),
-            ],
-            icon: const Icon(Icons.monetization_on),
+          Container(
+            margin: const EdgeInsets.only(right: 8),
+            decoration: BoxDecoration(
+              color: JewelryColors.gold.withOpacity(0.2),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: PopupMenuButton<Currency>(
+              initialValue: _selectedCurrency,
+              onSelected: (Currency newCurrency) {
+                setState(() {
+                  _selectedCurrency = newCurrency;
+                });
+              },
+              itemBuilder: (BuildContext context) => <PopupMenuEntry<Currency>>[
+                const PopupMenuItem<Currency>(
+                  value: Currency.IDR,
+                  child: Text('IDR (Rupiah)'),
+                ),
+                const PopupMenuItem<Currency>(
+                  value: Currency.USD,
+                  child: Text('USD (Dollar)'),
+                ),
+                const PopupMenuItem<Currency>(
+                  value: Currency.EUR,
+                  child: Text('EUR (Euro)'),
+                ),
+                const PopupMenuItem<Currency>(
+                  value: Currency.WON,
+                  child: Text('WON (₩)'),
+                ),
+              ],
+              icon: const Icon(Icons.monetization_on_rounded, color: JewelryColors.gold),
+            ),
           ),
         ],
       ),
       body: Column(
         children: [
           // Filter, Zona Waktu, dan Search Bar
-          Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Column(
-              children: [
-                if (_isLoading)
-                  const LinearProgressIndicator(color: Colors.amber),
-
-                // Bar zona waktu (scroll horizontal) - WIB, WITA, WIT, London
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8.0),
-                  child: Card(
-                    elevation: 2,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
+          Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [JewelryColors.maroon.withOpacity(0.1), Colors.transparent],
+              ),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(12.0),
+              child: Column(
+                children: [
+                  if (_isLoading)
+                    const LinearProgressIndicator(
+                      color: JewelryColors.gold,
+                      backgroundColor: JewelryColors.beige,
                     ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
-                      ),
-                      child: _buildZoneTimeScroll(),
-                    ),
-                  ),
-                ),
 
-                // Dropdown Pilihan Kota
-                if (!_isLoading && _availableCities.isNotEmpty)
+                  // Bar zona waktu (scroll horizontal)
                   Padding(
-                    padding: const EdgeInsets.only(bottom: 8.0),
-                    child: DropdownButtonFormField<String>(
-                      value: _selectedCity,
-                      decoration: const InputDecoration(
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.all(Radius.circular(10)),
-                        ),
-                        labelText: 'Pilih Kota',
-                        prefixIcon: Icon(
-                          Icons.location_city,
-                          color: Colors.amber,
-                        ),
-                        contentPadding: EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 15,
-                        ),
-                      ),
-                      items: () {
-                        final cityList = _availableCities.toList()..sort();
-                        return cityList
-                            .map(
-                              (city) => DropdownMenuItem<String>(
-                                value: city,
-                                child: Text(
-                                  city,
-                                  style: const TextStyle(
-                                      fontWeight: FontWeight.w500),
-                                ),
-                              ),
-                            )
-                            .toList();
-                      }(),
-                      onChanged: _filterStoresByCity,
-                    ),
-                  ),
-
-                // Kartu info waktu & status kota terpilih
-                if (_selectedCity != null)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8.0),
+                    padding: const EdgeInsets.only(bottom: 12.0),
                     child: Card(
-                      color: Colors.amber[50],
-                      elevation: 3,
+                      elevation: 4,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(15),
                       ),
+                      color: JewelryColors.beige,
                       child: Padding(
-                        padding: const EdgeInsets.all(12.0),
-                        child: Row(
-                          children: [
-                            const Icon(
-                              Icons.schedule,
-                              size: 28,
-                              color: Colors.black87,
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'Zona: $_selectedCityZoneLabel',
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    'Waktu Sekarang: $_selectedCityTimeFormatted',
-                                    style: const TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Column(
-                              children: [
-                                Icon(
-                                  _storeStatus == 'Buka'
-                                      ? Icons.store
-                                      : Icons.store_mall_directory_outlined,
-                                  color: _storeStatus == 'Buka'
-                                      ? Colors.green
-                                      : Colors.red,
-                                  size: 28,
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  _storeStatus,
-                                  style: TextStyle(
-                                    color: _storeStatus == 'Buka'
-                                        ? Colors.green[800]
-                                        : Colors.red,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ],
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 10,
+                        ),
+                        child: _buildZoneTimeScroll(),
+                      ),
+                    ),
+                  ),
+
+                  // Dropdown Pilihan Kota
+                  if (!_isLoading && _availableCities.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12.0),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(15),
+                          boxShadow: [
+                            BoxShadow(
+                              color: JewelryColors.maroon.withOpacity(0.1),
+                              blurRadius: 8,
+                              offset: const Offset(0, 3),
                             ),
                           ],
                         ),
+                        child: DropdownButtonFormField<String>(
+                          value: _selectedCity,
+                          decoration: InputDecoration(
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(15),
+                              borderSide: BorderSide(color: JewelryColors.maroon.withOpacity(0.3)),
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(15),
+                              borderSide: BorderSide(color: JewelryColors.maroon.withOpacity(0.3)),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(15),
+                              borderSide: const BorderSide(color: JewelryColors.gold, width: 2),
+                            ),
+                            labelText: 'Pilih Kota',
+                            labelStyle: const TextStyle(color: JewelryColors.maroon),
+                            prefixIcon: const Icon(
+                              Icons.location_city_rounded,
+                              color: JewelryColors.gold,
+                            ),
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 15,
+                              vertical: 15,
+                            ),
+                          ),
+                          items: () {
+                            final cityList = _availableCities.toList()..sort();
+                            return cityList
+                                .map(
+                                  (city) => DropdownMenuItem<String>(
+                                    value: city,
+                                    child: Text(
+                                      city,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                        color: JewelryColors.maroonDark,
+                                      ),
+                                    ),
+                                  ),
+                                )
+                                .toList();
+                          }(),
+                          onChanged: _filterStoresByCity,
+                        ),
                       ),
                     ),
-                  ),
 
-                // Dropdown Pilihan Toko
-                if (_selectedCity != null && _filteredStores.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8.0),
-                    child: DropdownButtonFormField<Store>(
-                      isExpanded: true,
-                      value: _selectedStore,
-                      decoration: InputDecoration(
-                        border: const OutlineInputBorder(
-                          borderRadius: BorderRadius.all(Radius.circular(10)),
+                  // Kartu info waktu & status kota terpilih
+                  if (_selectedCity != null)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12.0),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [
+                              JewelryColors.maroon.withOpacity(0.8),
+                              JewelryColors.maroonDark.withOpacity(0.9),
+                            ],
+                          ),
+                          borderRadius: BorderRadius.circular(15),
+                          boxShadow: [
+                            BoxShadow(
+                              color: JewelryColors.maroon.withOpacity(0.3),
+                              blurRadius: 10,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
                         ),
-                        labelText: 'Pilih Toko di ${_selectedCity ?? ''}',
-                        prefixIcon: const Icon(
-                          Icons.store,
-                          color: Colors.amber,
-                        ),
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 15,
-                        ),
-                      ),
-                      items: _filteredStores.map((Store store) {
-                        final hours = _getOperatingHoursForStore(store);
-                        final range =
-                            '${hours.openHour.toString().padLeft(2, '0')}:00'
-                            ' - ${hours.closeHour.toString().padLeft(2, '0')}:00';
-                        return DropdownMenuItem<Store>(
-                          value: store,
+                        child: Padding(
+                          padding: const EdgeInsets.all(16.0),
                           child: Row(
                             children: [
-                              Expanded(
-                                child: Text(
-                                  '${store.name} - ${store.city}',
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w500,
-                                  ),
+                              Container(
+                                padding: const EdgeInsets.all(10),
+                                decoration: BoxDecoration(
+                                  color: JewelryColors.gold.withOpacity(0.3),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: const Icon(
+                                  Icons.schedule_rounded,
+                                  size: 32,
+                                  color: JewelryColors.beigeLight,
                                 ),
                               ),
-                              const SizedBox(width: 8),
-                              Text(
-                                range,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: Colors.grey[600],
-                                  fontStyle: FontStyle.italic,
+                              const SizedBox(width: 14),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Zona: $_selectedCityZoneLabel',
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 13,
+                                        color: JewelryColors.beige,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      _selectedCityTimeFormatted,
+                                      style: const TextStyle(
+                                        fontSize: 17,
+                                        fontWeight: FontWeight.bold,
+                                        color: JewelryColors.beigeLight,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                decoration: BoxDecoration(
+                                  color: _storeStatus == 'Buka'
+                                      ? Colors.green.withOpacity(0.3)
+                                      : Colors.red.withOpacity(0.3),
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(
+                                    color: _storeStatus == 'Buka'
+                                        ? Colors.greenAccent
+                                        : Colors.redAccent,
+                                    width: 2,
+                                  ),
+                                ),
+                                child: Column(
+                                  children: [
+                                    Icon(
+                                      _storeStatus == 'Buka'
+                                          ? Icons.store_rounded
+                                          : Icons.store_mall_directory_outlined,
+                                      color: _storeStatus == 'Buka'
+                                          ? Colors.greenAccent
+                                          : Colors.redAccent,
+                                      size: 28,
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      _storeStatus,
+                                      style: TextStyle(
+                                        color: _storeStatus == 'Buka'
+                                            ? Colors.greenAccent
+                                            : Colors.redAccent,
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 13,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
                             ],
                           ),
+                        ),
+                      ),
+                    ),
+
+                  // Dropdown Pilihan Toko
+                  if (_selectedCity != null && _filteredStores.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12.0),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(15),
+                          boxShadow: [
+                            BoxShadow(
+                              color: JewelryColors.maroon.withOpacity(0.1),
+                              blurRadius: 8,
+                              offset: const Offset(0, 3),
+                            ),
+                          ],
+                        ),
+                        child: DropdownButtonFormField<Store>(
+                          isExpanded: true,
+                          value: _selectedStore,
+                          decoration: InputDecoration(
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(15),
+                              borderSide: BorderSide(color: JewelryColors.maroon.withOpacity(0.3)),
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(15),
+                              borderSide: BorderSide(color: JewelryColors.maroon.withOpacity(0.3)),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(15),
+                              borderSide: const BorderSide(color: JewelryColors.gold, width: 2),
+                            ),
+                            labelText: 'Pilih Toko di ${_selectedCity ?? ''}',
+                            labelStyle: const TextStyle(color: JewelryColors.maroon),
+                            prefixIcon: const Icon(
+                              Icons.store_rounded,
+                              color: JewelryColors.gold,
+                            ),
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 15,
+                              vertical: 15,
+                            ),
+                          ),
+                          items: _filteredStores.map((Store store) {
+                            final hours = _getOperatingHoursForStore(store);
+                            final range =
+                                '${hours.openHour.toString().padLeft(2, '0')}:00'
+                                ' - ${hours.closeHour.toString().padLeft(2, '0')}:00';
+                            return DropdownMenuItem<Store>(
+                              value: store,
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      '${store.name} - ${store.city}',
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                        color: JewelryColors.maroonDark,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    range,
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      color: JewelryColors.rose,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          }).toList(),
+                          onChanged: (Store? newStore) {
+                            setState(() {
+                              _selectedStore = newStore;
+                              _updateSelectedCityTimeAndStoreStatus();
+                            });
+                          },
+                          validator: (value) =>
+                              value == null ? 'Pilih toko untuk melanjutkan' : null,
+                        ),
+                      ),
+                    ),
+
+                  // Search
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12.0),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(15),
+                        boxShadow: [
+                          BoxShadow(
+                            color: JewelryColors.maroon.withOpacity(0.1),
+                            blurRadius: 8,
+                            offset: const Offset(0, 3),
+                          ),
+                        ],
+                      ),
+                      child: TextField(
+                        controller: _searchController,
+                        style: const TextStyle(color: JewelryColors.maroonDark),
+                        decoration: InputDecoration(
+                          hintText: 'Cari Produk (nama/deskripsi)...',
+                          hintStyle: TextStyle(color: JewelryColors.maroon.withOpacity(0.5)),
+                          prefixIcon: const Icon(Icons.search_rounded, color: JewelryColors.gold),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(15),
+                            borderSide: BorderSide(color: JewelryColors.maroon.withOpacity(0.3)),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(15),
+                            borderSide: BorderSide(color: JewelryColors.maroon.withOpacity(0.3)),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(15),
+                            borderSide: const BorderSide(color: JewelryColors.gold, width: 2),
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(
+                            vertical: 15,
+                            horizontal: 15,
+                          ),
+                        ),
+                        onChanged: (value) {
+                          _currentQuery = value.toLowerCase();
+                          _applyFilter();
+                        },
+                      ),
+                    ),
+                  ),
+
+                  // Filter Kategori
+                  Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(15),
+                      boxShadow: [
+                        BoxShadow(
+                          color: JewelryColors.maroon.withOpacity(0.1),
+                          blurRadius: 8,
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
+                    ),
+                    child: DropdownButtonFormField<String>(
+                      value: _selectedCategory,
+                      decoration: InputDecoration(
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(15),
+                          borderSide: BorderSide(color: JewelryColors.maroon.withOpacity(0.3)),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(15),
+                          borderSide: BorderSide(color: JewelryColors.maroon.withOpacity(0.3)),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(15),
+                          borderSide: const BorderSide(color: JewelryColors.gold, width: 2),
+                        ),
+                        labelText: 'Filter Kategori',
+                        labelStyle: const TextStyle(color: JewelryColors.maroon),
+                        prefixIcon: const Icon(Icons.category_rounded, color: JewelryColors.gold),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 15,
+                          vertical: 15,
+                        ),
+                      ),
+                      items: _categories.map((String category) {
+                        return DropdownMenuItem<String>(
+                          value: category,
+                          child: Text(
+                            category,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w600,
+                              color: JewelryColors.maroonDark,
+                            ),
+                          ),
                         );
                       }).toList(),
-                      onChanged: (Store? newStore) {
-                        setState(() {
-                          _selectedStore = newStore;
-                          _updateSelectedCityTimeAndStoreStatus();
-                        });
+                      onChanged: (String? newValue) {
+                        if (newValue != null) {
+                          setState(() {
+                            _selectedCategory = newValue;
+                            _applyFilter();
+                          });
+                        }
                       },
-                      validator: (value) =>
-                          value == null ? 'Pilih toko untuk melanjutkan' : null,
                     ),
                   ),
-
-                // Search
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8.0),
-                  child: TextField(
-                    controller: _searchController,
-                    decoration: InputDecoration(
-                      hintText: 'Cari Produk (nama/deskripsi)...',
-                      prefixIcon: const Icon(Icons.search, color: Colors.amber),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      contentPadding: const EdgeInsets.symmetric(
-                        vertical: 15,
-                        horizontal: 10,
-                      ),
-                    ),
-                    onChanged: (value) {
-                      _currentQuery = value.toLowerCase();
-                      _applyFilter();
-                    },
-                  ),
-                ),
-
-                // Filter Kategori
-                DropdownButtonFormField<String>(
-                  value: _selectedCategory,
-                  decoration: const InputDecoration(
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.all(Radius.circular(10)),
-                    ),
-                    labelText: 'Filter Kategori',
-                    prefixIcon: Icon(Icons.category, color: Colors.amber),
-                    contentPadding: EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 15,
-                    ),
-                  ),
-                  items: _categories.map((String category) {
-                    return DropdownMenuItem<String>(
-                      value: category,
-                      child: Text(
-                        category,
-                        style: const TextStyle(fontWeight: FontWeight.w500),
-                      ),
-                    );
-                  }).toList(),
-                  onChanged: (String? newValue) {
-                    if (newValue != null) {
-                      setState(() {
-                        _selectedCategory = newValue;
-                        _applyFilter();
-                      });
-                    }
-                  },
-                ),
-              ],
+                ],
+              ),
             ),
           ),
 
@@ -882,26 +1081,41 @@ class _HomePageState extends State<HomePage> {
           Expanded(
             child: _isLoading
                 ? const Center(
-                    child: CircularProgressIndicator(color: Colors.amber),
+                    child: CircularProgressIndicator(color: JewelryColors.gold),
                   )
                 : Column(
                     children: [
                       Expanded(
                         child: _filteredProducts.isEmpty
-                            ? const Center(
-                                child: Text(
-                                  'Produk tidak ditemukan.',
-                                  style: TextStyle(color: Colors.grey),
+                            ? Center(
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.diamond_outlined,
+                                      size: 80,
+                                      color: JewelryColors.maroon.withOpacity(0.3),
+                                    ),
+                                    const SizedBox(height: 16),
+                                    const Text(
+                                      'Produk tidak ditemukan.',
+                                      style: TextStyle(
+                                        color: JewelryColors.maroon,
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               )
                             : GridView.builder(
-                                padding: const EdgeInsets.all(8),
+                                padding: const EdgeInsets.all(12),
                                 gridDelegate:
                                     const SliverGridDelegateWithFixedCrossAxisCount(
                                   crossAxisCount: 2,
-                                  childAspectRatio: 0.7,
-                                  crossAxisSpacing: 10,
-                                  mainAxisSpacing: 10,
+                                  childAspectRatio: 0.68,
+                                  crossAxisSpacing: 12,
+                                  mainAxisSpacing: 12,
                                 ),
                                 itemCount: _getCurrentPageProducts().length,
                                 itemBuilder: (context, index) {
@@ -913,10 +1127,20 @@ class _HomePageState extends State<HomePage> {
                               ),
                       ),
                       if (_filteredProducts.length > _productsPerPage)
-                        Padding(
+                        Container(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 4,
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
+                          decoration: BoxDecoration(
+                            color: JewelryColors.beige,
+                            boxShadow: [
+                              BoxShadow(
+                                color: JewelryColors.maroon.withOpacity(0.1),
+                                blurRadius: 6,
+                                offset: const Offset(0, -2),
+                              ),
+                            ],
                           ),
                           child: _buildPaginationControls(),
                         ),
@@ -925,6 +1149,27 @@ class _HomePageState extends State<HomePage> {
           ),
         ],
       ),
+    );
+  }
+
+  // ===== UI HELPER: Drawer Item =====
+  Widget _buildDrawerItem(IconData icon, String title, String route, {bool isLogout = false}) {
+    return ListTile(
+      leading: Icon(
+        icon,
+        color: isLogout ? Colors.redAccent : JewelryColors.gold,
+        size: 26,
+      ),
+      title: Text(
+        title,
+        style: TextStyle(
+          color: JewelryColors.beigeLight,
+          fontWeight: FontWeight.w600,
+          fontSize: 16,
+        ),
+      ),
+      onTap: () => _onDrawerItemSelected(context, route),
+      hoverColor: JewelryColors.gold.withOpacity(0.1),
     );
   }
 
@@ -961,21 +1206,31 @@ class _HomePageState extends State<HomePage> {
     final time = dt == null ? '-' : _fmt(dt);
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: Colors.grey[200],
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.amber),
+        gradient: LinearGradient(
+          colors: [JewelryColors.maroon.withOpacity(0.7), JewelryColors.maroonDark],
+        ),
+        borderRadius: BorderRadius.circular(25),
+        border: Border.all(color: JewelryColors.gold, width: 1.5),
+        boxShadow: [
+          BoxShadow(
+            color: JewelryColors.maroon.withOpacity(0.3),
+            blurRadius: 4,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: Row(
         children: [
-          const Icon(Icons.access_time, size: 16),
-          const SizedBox(width: 6),
+          const Icon(Icons.access_time_rounded, size: 18, color: JewelryColors.gold),
+          const SizedBox(width: 8),
           Text(
             '$label  $time',
             style: const TextStyle(
               fontWeight: FontWeight.bold,
               fontSize: 14,
+              color: JewelryColors.beigeLight,
             ),
           ),
         ],
@@ -987,29 +1242,63 @@ class _HomePageState extends State<HomePage> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        IconButton(
-          onPressed: _currentPage > 0
-              ? () {
-                  setState(() {
-                    _currentPage--;
-                  });
-                }
-              : null,
-          icon: const Icon(Icons.arrow_back),
+        Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: _currentPage > 0
+                  ? [JewelryColors.maroon, JewelryColors.maroonDark]
+                  : [Colors.grey.shade300, Colors.grey.shade400],
+            ),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: IconButton(
+            onPressed: _currentPage > 0
+                ? () {
+                    setState(() {
+                      _currentPage--;
+                    });
+                  }
+                : null,
+            icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+          ),
         ),
-        Text(
-          'Halaman ${_currentPage + 1} dari $_totalPages',
-          style: const TextStyle(fontWeight: FontWeight.w600),
+        const SizedBox(width: 16),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+          decoration: BoxDecoration(
+            color: JewelryColors.maroonDark,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: JewelryColors.gold, width: 2),
+          ),
+          child: Text(
+            'Halaman ${_currentPage + 1} dari $_totalPages',
+            style: const TextStyle(
+              fontWeight: FontWeight.w700,
+              fontSize: 15,
+              color: JewelryColors.beigeLight,
+            ),
+          ),
         ),
-        IconButton(
-          onPressed: _currentPage < _totalPages - 1
-              ? () {
-                  setState(() {
-                    _currentPage++;
-                  });
-                }
-              : null,
-          icon: const Icon(Icons.arrow_forward),
+        const SizedBox(width: 16),
+        Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: _currentPage < _totalPages - 1
+                  ? [JewelryColors.maroon, JewelryColors.maroonDark]
+                  : [Colors.grey.shade300, Colors.grey.shade400],
+            ),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: IconButton(
+            onPressed: _currentPage < _totalPages - 1
+                ? () {
+                    setState(() {
+                      _currentPage++;
+                    });
+                  }
+                : null,
+            icon: const Icon(Icons.arrow_forward_rounded, color: Colors.white),
+          ),
         ),
       ],
     );
@@ -1036,95 +1325,171 @@ class _HomePageState extends State<HomePage> {
               content: Text(
                 'Pilih lokasi toko di atas untuk melihat detail produk.',
               ),
+              backgroundColor: JewelryColors.maroon,
             ),
           );
         }
       },
-      child: Card(
-        elevation: 5,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-        child: Padding(
-          padding: const EdgeInsets.all(12.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Gambar Produk
-              Expanded(
-                child: Center(
-                  child: Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(8),
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: [
+            BoxShadow(
+              color: JewelryColors.maroon.withOpacity(0.15),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
+          border: Border.all(
+            color: JewelryColors.beige,
+            width: 2,
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Gambar Produk dengan Gradient Overlay
+            Expanded(
+              child: Stack(
+                children: [
+                  Container(
+                    width: double.infinity,
+                    decoration: const BoxDecoration(
+                      borderRadius: BorderRadius.only(
+                        topLeft: Radius.circular(18),
+                        topRight: Radius.circular(18),
+                      ),
                     ),
                     clipBehavior: Clip.antiAlias,
                     child: Image.network(
                       product.imageUrl,
                       fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) => Icon(
-                        Icons.broken_image,
-                        size: 50,
-                        color: Colors.grey[400],
+                      errorBuilder: (context, error, stackTrace) => Container(
+                        color: JewelryColors.beige,
+                        child: Icon(
+                          Icons.diamond_outlined,
+                          size: 60,
+                          color: JewelryColors.maroon.withOpacity(0.3),
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ),
-              const SizedBox(height: 10),
-              // Nama Produk
-              Text(
-                product.name,
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                ),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-              const SizedBox(height: 4),
-              // Kategori
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(
-                  color: Colors.amber[100],
-                  borderRadius: BorderRadius.circular(4),
-                ),
-                child: Text(
-                  product.category,
-                  style: TextStyle(
-                    color: Colors.amber[800],
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
+                  // Gradient overlay
+                  Container(
+                    decoration: BoxDecoration(
+                      borderRadius: const BorderRadius.only(
+                        topLeft: Radius.circular(18),
+                        topRight: Radius.circular(18),
+                      ),
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Colors.transparent,
+                          JewelryColors.maroonDark.withOpacity(0.1),
+                        ],
+                      ),
+                    ),
                   ),
-                ),
-              ),
-              const SizedBox(height: 4),
-              // Harga
-              Text(
-                _convertPrice(product.priceIDR),
-                style: const TextStyle(
-                  color: Color(0xFFC62828),
-                  fontWeight: FontWeight.w900,
-                  fontSize: 18,
-                ),
-              ),
-              // Tombol Favorit
-              Align(
-                alignment: Alignment.centerRight,
-                child: IconButton(
-                  icon: Icon(
-                    _favoriteProductIds.contains(product.id)
-                        ? Icons.favorite
-                        : Icons.favorite_border,
-                    color: _favoriteProductIds.contains(product.id)
-                        ? Colors.red
-                        : Colors.grey[400],
+                  // Tombol Favorit
+                  Positioned(
+                    top: 8,
+                    right: 8,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.9),
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.2),
+                            blurRadius: 6,
+                          ),
+                        ],
+                      ),
+                      child: IconButton(
+                        icon: Icon(
+                          _favoriteProductIds.contains(product.id)
+                              ? Icons.favorite_rounded
+                              : Icons.favorite_border_rounded,
+                          color: _favoriteProductIds.contains(product.id)
+                              ? Colors.red.shade700
+                              : JewelryColors.maroon,
+                        ),
+                        onPressed: () => _toggleFavorite(product),
+                        padding: const EdgeInsets.all(8),
+                        constraints: const BoxConstraints(),
+                      ),
+                    ),
                   ),
-                  onPressed: () => _toggleFavorite(product),
-                ),
+                ],
               ),
-            ],
-          ),
+            ),
+            // Info Produk
+            Padding(
+              padding: const EdgeInsets.all(12.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Nama Produk
+                  Text(
+                    product.name,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 15,
+                      color: JewelryColors.maroonDark,
+                      height: 1.2,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 6),
+                  // Kategori
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [JewelryColors.beige, JewelryColors.beigeLight],
+                      ),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: JewelryColors.gold.withOpacity(0.5)),
+                    ),
+                    child: Text(
+                      product.category,
+                      style: const TextStyle(
+                        color: JewelryColors.maroon,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  // Harga dengan background
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [JewelryColors.maroonDark, JewelryColors.maroon],
+                      ),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(
+                      _convertPrice(product.priceIDR),
+                      style: const TextStyle(
+                        color: JewelryColors.gold,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 16,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
-}
+  }
